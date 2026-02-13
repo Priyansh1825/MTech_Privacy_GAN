@@ -33,8 +33,6 @@ class Generator(nn.Module):
         return self.gen(x)
 
 # --- 2. The Discriminator (The Detective) ---
-# Input: 28x28 Image
-# Output: Probability (Real=1, Fake=0)
 class Discriminator(nn.Module):
     def __init__(self, channels=1):
         super(Discriminator, self).__init__()
@@ -42,22 +40,24 @@ class Discriminator(nn.Module):
         self.disc = nn.Sequential(
             # Input: 1 x 28 x 28
             nn.Conv2d(channels, 64, 4, 2, 1, bias=False),
-            nn.LeakyReLU(0.2, inplace=True),
-            # Note: No Norm in first layer usually
+            # CHANGED: inplace=False
+            nn.LeakyReLU(0.2, inplace=False), 
 
             # State: 64 x 14 x 14
             nn.Conv2d(64, 128, 4, 2, 1, bias=False),
-            nn.GroupNorm(32, 128), # Privacy Safe Norm
-            nn.LeakyReLU(0.2, inplace=True),
+            nn.GroupNorm(32, 128),
+            # CHANGED: inplace=False
+            nn.LeakyReLU(0.2, inplace=False), 
 
             # State: 128 x 7 x 7
             nn.Conv2d(128, 256, 3, 2, 1, bias=False),
-            nn.GroupNorm(32, 256),
-            nn.LeakyReLU(0.2, inplace=True),
+            nn.GroupNorm(32, 256), 
+            # CHANGED: inplace=False
+            nn.LeakyReLU(0.2, inplace=False),
 
             # State: 256 x 4 x 4
             nn.Conv2d(256, 1, 4, 1, 0, bias=False),
-            nn.Sigmoid() # Output: Probability
+            nn.Sigmoid()
         )
 
     def forward(self, x):
